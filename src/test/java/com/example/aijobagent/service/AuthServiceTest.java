@@ -53,6 +53,7 @@ class AuthServiceTest {
     }
 
     @Test
+    @SuppressWarnings("null")
     void testRegister_Success() {
         RegisterRequest request = new RegisterRequest("Test User", "test@example.com", "password123", "ROLE_USER", "Java, Spring");
 

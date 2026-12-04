@@ -14,6 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -60,7 +61,7 @@ class JobServiceTest {
     void testSearchJobs_Pagination() {
         when(jobRepository.findByTitleContainingIgnoreCaseAndLocationContainingIgnoreCaseAndTechnologyContainingIgnoreCase(
                 anyString(), anyString(), anyString(), any(Pageable.class)))
-                .thenReturn(new PageImpl<>(List.of(testJob)));
+                .thenReturn(new PageImpl<>(new ArrayList<>(List.of(testJob))));
 
         PageResponse<JobResponse> pageResponse = jobService.searchJobs(0, 10, "Java", "Pune", null);
 
@@ -70,6 +71,7 @@ class JobServiceTest {
     }
 
     @Test
+    @SuppressWarnings("null")
     void testCreateJob_Success() {
         JobRequest request = new JobRequest("Java Developer", "Acme Inc", "Pune", "Java", "Java, SQL", "Full-time", "2 yrs", "15 LPA", "Description");
 

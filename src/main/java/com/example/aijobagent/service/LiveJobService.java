@@ -4,7 +4,6 @@ import com.example.aijobagent.dto.LiveJobResponse;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -38,19 +37,24 @@ public class LiveJobService {
             throw new IllegalStateException("Live jobs are not configured. Add ADZUNA_APP_ID and ADZUNA_APP_KEY.");
         }
 
-        String uri = UriComponentsBuilder
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder
                 .fromUriString("https://api.adzuna.com/v1/api/jobs/{country}/search/{page}")
                 .queryParam("app_id", appId)
                 .queryParam("app_key", appKey)
-                .queryParam("results_per_page", Math.min(size, 50))
-                .queryParamIfPresent("what", blankToEmpty(query))
-                .queryParamIfPresent("where", blankToEmpty(location))
+                .queryParam("results_per_page", Math.min(size, 50));
+        if (query != null && !query.isBlank()) {
+            uriBuilder.queryParam("what", query.trim());
+        }
+        if (location != null && !location.isBlank()) {
+            uriBuilder.queryParam("where", location.trim());
+        }
+        String uri = uriBuilder
                 .queryParam("content-type", "application/json")
                 .buildAndExpand(country, page + 1)
                 .toUriString();
 
         String body = restClient.get().uri(uri).retrieve()
-                .onStatus(HttpStatusCode::isError, (request, response) -> {
+                .onStatus(status -> status.isError(), (request, response) -> {
                     throw new IllegalStateException("Live jobs provider returned HTTP " + response.getStatusCode().value());
                 })
                 .body(String.class);
@@ -72,10 +76,6 @@ public class LiveJobService {
         } catch (Exception exception) {
             throw new IllegalStateException("Could not read live jobs response.", exception);
         }
-    }
-
-    private java.util.Optional<String> blankToEmpty(String value) {
-        return value == null || value.isBlank() ? java.util.Optional.empty() : java.util.Optional.of(value.trim());
     }
 
     private String text(JsonNode node, String field, String fallback) {

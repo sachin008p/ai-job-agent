@@ -38,9 +38,10 @@ public class SavedJobService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        if (request.getJobId() != null) {
+        Long jobId = request.getJobId();
+        if (jobId != null) {
             // Internal job
-            Job job = jobRepository.findById(request.getJobId())
+            Job job = jobRepository.findById(jobId)
                     .orElseThrow(() -> new ResourceNotFoundException("Job not found"));
             
             // Check if already saved
@@ -87,6 +88,10 @@ public class SavedJobService {
     public void unsaveJob(String email, Long savedJobId) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        if (savedJobId == null) {
+            throw new IllegalArgumentException("Saved job ID must not be null");
+        }
 
         SavedJob savedJob = savedJobRepository.findById(savedJobId)
                 .orElseThrow(() -> new ResourceNotFoundException("Saved job not found"));

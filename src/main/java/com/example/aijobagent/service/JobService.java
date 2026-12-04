@@ -10,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -92,9 +93,16 @@ public class JobService {
         jobRepository.delete(job);
     }
 
+    @NonNull
     private Job findJob(Long id) {
-        return jobRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Job not found with id: " + id));
+        if (id == null) {
+            throw new IllegalArgumentException("Job ID must not be null.");
+        }
+        Job job = jobRepository.findById(id).orElse(null);
+        if (job == null) {
+            throw new ResourceNotFoundException("Job not found with id: " + id);
+        }
+        return job;
     }
 
     private void applyRequest(Job job, JobRequest request) {

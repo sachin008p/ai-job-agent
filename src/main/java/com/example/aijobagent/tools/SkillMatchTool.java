@@ -36,8 +36,8 @@ public class SkillMatchTool {
             return Set.of();
         }
         return Arrays.stream(skills.split("[,;\\n]"))
-                .map(String::trim)
-                .map(String::toLowerCase)
+                .map(skill -> skill.trim())
+                .map(skill -> skill.toLowerCase())
                 .filter(skill -> !skill.isBlank())
                 .collect(Collectors.toSet());
     }

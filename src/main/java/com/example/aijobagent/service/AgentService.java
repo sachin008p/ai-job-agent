@@ -18,6 +18,9 @@ public class AgentService {
     }
 
     public String ask(String question) {
+        if (question == null || question.isBlank()) {
+            throw new IllegalArgumentException("Question must not be blank.");
+        }
         try {
             String answer = chatClient.prompt()
                     .user(question)

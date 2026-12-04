@@ -8,8 +8,6 @@ import com.example.aijobagent.model.User;
 import com.example.aijobagent.repository.JobRepository;
 import com.example.aijobagent.repository.ResumeRepository;
 import com.example.aijobagent.tools.SkillMatchTool;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,8 +20,6 @@ import java.util.stream.Collectors;
 
 @Service
 public class JobMatchingService {
-
-    private static final Logger log = LoggerFactory.getLogger(JobMatchingService.class);
 
     private final JobService jobService;
     private final JobRepository jobRepository;
@@ -114,7 +110,7 @@ public class JobMatchingService {
                             reason
                     );
                 })
-                .sorted(Comparator.comparingDouble(JobRecommendationResponse::matchPercentage).reversed())
+                .sorted(Comparator.comparingDouble((JobRecommendationResponse recommendation) -> recommendation.matchPercentage()).reversed())
                 .limit(10)
                 .toList();
     }
@@ -135,8 +131,8 @@ public class JobMatchingService {
             return Set.of();
         }
         return Arrays.stream(skills.split("[,;\\n]"))
-                .map(String::trim)
-                .map(String::toLowerCase)
+                .map(skill -> skill.trim())
+                .map(skill -> skill.toLowerCase())
                 .filter(s -> !s.isBlank())
                 .collect(Collectors.toSet());
     }

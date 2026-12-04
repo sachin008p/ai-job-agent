@@ -49,6 +49,9 @@ public class ApplicationService {
 
     @Transactional(readOnly = true)
     public ApplicationResponse getApplicationById(Long id, User user) {
+        if (id == null) {
+            throw new IllegalArgumentException("Application ID must not be null.");
+        }
         Application application = applicationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Application not found with id: " + id));
 
@@ -61,6 +64,9 @@ public class ApplicationService {
 
     @Transactional
     public ApplicationResponse updateApplicationStatus(Long id, String status) {
+        if (id == null) {
+            throw new IllegalArgumentException("Application ID must not be null.");
+        }
         Application application = applicationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Application not found with id: " + id));
 
