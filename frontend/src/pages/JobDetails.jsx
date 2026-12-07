@@ -6,6 +6,7 @@ import useSavedJobs from '../hooks/useSavedJobs';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorMessage from '../components/ErrorMessage';
 import MatchScore from '../components/MatchScore';
+import CareerPrepPanel from '../components/CareerPrepPanel';
 
 export default function JobDetails() {
   const { id } = useParams();
@@ -19,10 +20,20 @@ export default function JobDetails() {
 
   useEffect(() => { api.get(`/jobs/${id}`).then(r => setJob(r.data)).catch(() => setError('Job not found.')); }, [id]);
   const apply = async () => {
+    if (!localStorage.getItem('token')) {
+      setError('Please log in to apply for this job.');
+      return;
+    }
+    setError('');
     try { await api.post('/applications', { jobId: Number(id) }); setMessage('Application submitted successfully.'); }
     catch (e) { setError(e.response?.data?.message || 'Could not submit application.'); }
   };
   const calculateMatch = async () => {
+    if (!localStorage.getItem('token')) {
+      setError('Please log in to calculate your skill match.');
+      return;
+    }
+    setError('');
     try { const r = await api.post(`/jobs/${id}/match`); setMatch(r.data); }
     catch (e) { setError(e.response?.data?.message || 'Could not calculate your match.'); }
   };
@@ -39,5 +50,6 @@ export default function JobDetails() {
       {message && <p className="animate-pop text-emerald-400">{message}</p>}{(error || savedError) && <ErrorMessage message={error || savedError} />}
     </section>
     {match && <section className="glass-card animate-pop rounded-2xl p-6 space-y-4"><div className="flex items-center justify-between"><h2 className="text-xl font-semibold">Your match</h2><MatchScore score={match.matchPercentage} size="lg" /></div><p className="text-slate-300">{match.explanation}</p><div className="grid gap-4 md:grid-cols-2"><div><h3 className="font-semibold text-emerald-300">Matched skills</h3><p className="text-slate-300">{match.matchedSkills?.join(', ') || 'None identified'}</p></div><div><h3 className="font-semibold text-amber-300">Skills to develop</h3><p className="text-slate-300">{match.missingSkills?.join(', ') || 'None identified'}</p></div></div></section>}
+    <CareerPrepPanel jobId={numericId} jobTitle={job.title} />
   </div>;
 }

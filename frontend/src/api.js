@@ -29,6 +29,7 @@ api.interceptors.response.use(
       if (!isAuthEndpoint) {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
+        window.dispatchEvent(new Event('auth-change'));
         window.location.href = '/login';
       }
     }

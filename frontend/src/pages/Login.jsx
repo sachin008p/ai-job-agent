@@ -23,6 +23,7 @@ const Login = () => {
       // Store JWT securely (localStorage for demo)
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(response.data));
+      window.dispatchEvent(new Event("auth-change"));
       // Redirect to dashboard
       navigate("/dashboard", { replace: true });
     } catch (err) {

@@ -1,5 +1,5 @@
-import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
@@ -16,10 +16,23 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
 
 const App = () => {
-  const isAuthenticated = !!localStorage.getItem('token');
+  const [isAuthenticated, setIsAuthenticated] = useState(() => !!localStorage.getItem('token'));
+  const location = useLocation();
+  const isLightMarketingPage =
+    !isAuthenticated && ['/', '/login', '/register'].includes(location.pathname);
+
+  useEffect(() => {
+    const syncAuth = () => setIsAuthenticated(!!localStorage.getItem('token'));
+    window.addEventListener('auth-change', syncAuth);
+    window.addEventListener('storage', syncAuth);
+    return () => {
+      window.removeEventListener('auth-change', syncAuth);
+      window.removeEventListener('storage', syncAuth);
+    };
+  }, []);
 
   return (
-    <div className={`min-h-screen flex flex-col ${isAuthenticated ? 'bg-[#0b1220] text-slate-100' : 'bg-white text-slate-900'}`}>
+    <div className={`min-h-screen flex flex-col ${isLightMarketingPage ? 'bg-white text-slate-900' : 'bg-[#0b1220] text-slate-100'}`}>
       <Header />
       <main className="flex-1">
         <Routes>
@@ -34,22 +47,8 @@ const App = () => {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/jobs"
-            element={
-              <ProtectedRoute>
-                <JobSearch />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/jobs/:id"
-            element={
-              <ProtectedRoute>
-                <JobDetails />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/jobs" element={<JobSearch />} />
+          <Route path="/jobs/:id" element={<JobDetails />} />
           <Route
             path="/resume/upload"
             element={

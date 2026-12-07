@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, BriefcaseBusiness, Check, ChevronRight, Heart, Search, ShieldCheck, Sparkles, Star, WandSparkles } from 'lucide-react';
+import { ArrowRight, BriefcaseBusiness, Check, ChevronRight, Heart, Search, ShieldCheck, Sparkles, WandSparkles } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
 const featuredJobs = [

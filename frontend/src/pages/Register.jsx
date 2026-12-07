@@ -28,6 +28,7 @@ const Register = () => {
       const token = response.data.token;
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(response.data));
+      window.dispatchEvent(new Event("auth-change"));
       navigate("/dashboard", { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || "Registration failed. Please try again.");

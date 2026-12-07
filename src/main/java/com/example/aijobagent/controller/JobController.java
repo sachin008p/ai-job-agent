@@ -1,5 +1,7 @@
 package com.example.aijobagent.controller;
 
+import com.example.aijobagent.dto.CareerPrepRequest;
+import com.example.aijobagent.dto.CareerPrepResponse;
 import com.example.aijobagent.dto.JobMatchResponse;
 import com.example.aijobagent.dto.JobRecommendationResponse;
 import com.example.aijobagent.dto.JobRequest;
@@ -34,13 +36,16 @@ public class JobController {
     private final JobMatchingService jobMatchingService;
     private final AuthService authService;
     private final com.example.aijobagent.service.LiveJobService liveJobService;
+    private final com.example.aijobagent.service.CareerPrepService careerPrepService;
 
     public JobController(JobService jobService, JobMatchingService jobMatchingService, AuthService authService,
-                         com.example.aijobagent.service.LiveJobService liveJobService) {
+                         com.example.aijobagent.service.LiveJobService liveJobService,
+                         com.example.aijobagent.service.CareerPrepService careerPrepService) {
         this.jobService = jobService;
         this.jobMatchingService = jobMatchingService;
         this.authService = authService;
         this.liveJobService = liveJobService;
+        this.careerPrepService = careerPrepService;
     }
 
     @GetMapping
@@ -85,6 +90,15 @@ public class JobController {
     public ResponseEntity<JobMatchResponse> matchJob(@PathVariable Long id, Authentication authentication) {
         User user = authService.getCurrentUserByEmail(authentication.getName());
         return ResponseEntity.ok(jobMatchingService.matchJob(id, user));
+    }
+
+    @PostMapping("/{id}/career-prep")
+    public ResponseEntity<CareerPrepResponse> generateCareerPrep(
+            @PathVariable Long id,
+            @RequestBody(required = false) CareerPrepRequest request,
+            Authentication authentication) {
+        User user = authService.getCurrentUserByEmail(authentication.getName());
+        return ResponseEntity.ok(careerPrepService.generateCareerPrep(id, user, request));
     }
 
     @PostMapping
