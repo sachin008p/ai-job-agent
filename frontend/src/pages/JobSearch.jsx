@@ -46,20 +46,20 @@ const JobSearch = () => {
   if (error) return <ErrorMessage message={error} />;
 
   return (
-    <div className="space-y-4">
+    <div className="animate-page-enter space-y-4">
       <h1 className="text-2xl font-bold">Job Search</h1>
       <ErrorMessage message={savedError} />
       <form onSubmit={submitSearch} className="glass-panel grid gap-3 rounded-xl p-4 md:grid-cols-[1fr_1fr_1fr_auto]">
         <input value={filters.title} onChange={(e) => setFilters({ ...filters, title: e.target.value })} placeholder="Role or title" className="rounded-lg border border-slate-600 bg-slate-900 px-3 py-2" />
         <input value={filters.location} onChange={(e) => setFilters({ ...filters, location: e.target.value })} placeholder="Location" className="rounded-lg border border-slate-600 bg-slate-900 px-3 py-2" />
         <input value={filters.skills} onChange={(e) => setFilters({ ...filters, skills: e.target.value })} placeholder="Technology or skill" className="rounded-lg border border-slate-600 bg-slate-900 px-3 py-2" />
-        <button className="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-500">Search</button>
+        <button className="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white transition active:scale-[0.97] hover:bg-emerald-500">Search</button>
       </form>
       <div className="grid md:grid-cols-2 gap-4">
-        {jobs.map((job) => {
+        {jobs.map((job, index) => {
           const isSaved = !!savedByJobId[job.id];
           return (
-            <div key={job.id} className="glass-card p-4 rounded-xl transition-shadow">
+            <div key={job.id} className="glass-card animate-card-enter p-4 rounded-xl" style={{ '--stagger-index': index }}>
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-xl font-semibold">{job.title}</h2>
@@ -69,9 +69,9 @@ const JobSearch = () => {
                   type="button"
                   disabled={savingJobId === job.id}
                   onClick={() => toggleSaveJob(job.id)}
-                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
                     isSaved
-                      ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-300'
+                      ? 'animate-pop border-emerald-400/50 bg-emerald-500/15 text-emerald-300'
                       : 'border-slate-600 text-slate-300 hover:border-emerald-400 hover:text-emerald-300'
                   }`}
                   aria-label={isSaved ? `Unsave ${job.title}` : `Save ${job.title}`}

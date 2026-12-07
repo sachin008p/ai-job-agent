@@ -40,7 +40,7 @@ export default function SavedJobs() {
   if (loadingSaved) return <LoadingSpinner text="Loading saved jobs..." />;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-6">
+    <div className="animate-page-enter mx-auto max-w-5xl space-y-6 p-4 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold">Saved Jobs</h1>
@@ -89,12 +89,13 @@ export default function SavedJobs() {
         </p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
-          {filteredJobs.map((job) => {
+          {filteredJobs.map((job, index) => {
             const isApplied = !!appliedJobIds[job.jobId];
             return (
               <article
                 key={job.id}
-                className="glass-card flex flex-col justify-between gap-4 rounded-2xl p-5 transition"
+                className="glass-card animate-card-enter flex flex-col justify-between gap-4 rounded-2xl p-5"
+                style={{ '--stagger-index': index }}
               >
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-3">

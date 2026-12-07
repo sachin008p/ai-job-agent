@@ -17,7 +17,7 @@ export default function MatchScore({ score, size = 'md' }) {
   };
 
   return (
-    <div className={`inline-flex items-center space-x-1.5 rounded-full bg-slate-900/80 border backdrop-blur-md ${color} ${sizes[size]}`}>
+    <div className={`animate-pop inline-flex items-center space-x-1.5 rounded-full bg-slate-900/80 border backdrop-blur-md ${color} ${sizes[size]}`}>
       <span>⚡ {numericScore}% Match</span>
     </div>
   );
