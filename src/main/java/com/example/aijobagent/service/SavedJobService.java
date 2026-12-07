@@ -9,6 +9,7 @@ import com.example.aijobagent.model.User;
 import com.example.aijobagent.repository.JobRepository;
 import com.example.aijobagent.repository.SavedJobRepository;
 import com.example.aijobagent.repository.UserRepository;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,10 +36,14 @@ public class SavedJobService {
 
     @Transactional
     public SavedJobResponse saveJob(String email, SavedJobRequest request) {
+        if (request == null) {
+            throw new IllegalArgumentException("Saved job request must not be null");
+        }
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
         Long jobId = request.getJobId();
+        String externalJobId = request.getExternalJobId();
         if (jobId != null) {
             // Internal job
             Job job = jobRepository.findById(jobId)
@@ -54,16 +59,17 @@ public class SavedJobService {
             savedJob.setUser(user);
             savedJob.setJob(job);
             return mapToResponse(savedJobRepository.save(savedJob));
-        } else if (request.getExternalJobId() != null) {
+        } else if (externalJobId != null && !externalJobId.isBlank()) {
             // External job
-            Optional<SavedJob> existing = savedJobRepository.findByUserAndExternalJobId(user, request.getExternalJobId());
+            String trimmedExternalJobId = externalJobId.trim();
+            Optional<SavedJob> existing = savedJobRepository.findByUserAndExternalJobId(user, trimmedExternalJobId);
             if (existing.isPresent()) {
                 return mapToResponse(existing.get());
             }
 
             SavedJob savedJob = new SavedJob();
             savedJob.setUser(user);
-            savedJob.setExternalJobId(request.getExternalJobId());
+            savedJob.setExternalJobId(trimmedExternalJobId);
             savedJob.setExternalJobTitle(request.getExternalJobTitle());
             savedJob.setExternalCompany(request.getExternalCompany());
             savedJob.setExternalLocation(request.getExternalLocation());
@@ -97,9 +103,29 @@ public class SavedJobService {
                 .orElseThrow(() -> new ResourceNotFoundException("Saved job not found"));
 
         if (!savedJob.getUser().getId().equals(user.getId())) {
-            throw new IllegalArgumentException("Not authorized to remove this saved job");
+            throw new AccessDeniedException("Not authorized to remove this saved job");
         }
 
+        savedJobRepository.delete(savedJob);
+    }
+
+    /**
+     * Removes a saved internal job for the given user by its internal job ID.
+     */
+    @Transactional
+    public void unsaveByJobId(String email, Long jobId) {
+        if (jobId == null) {
+            throw new IllegalArgumentException("Job ID must not be null");
+        }
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        SavedJob savedJob = savedJobRepository.findByUserAndJobId(user, jobId)
+                .orElseThrow(() -> new ResourceNotFoundException("Saved job not found"));
+
+        if (savedJob == null) {
+            throw new ResourceNotFoundException("Saved job not found");
+        }
         savedJobRepository.delete(savedJob);
     }
 
@@ -114,6 +140,7 @@ public class SavedJobService {
             response.setCompany(savedJob.getJob().getCompany());
             response.setLocation(savedJob.getJob().getLocation());
         } else {
+            response.setExternalJobId(savedJob.getExternalJobId());
             response.setTitle(savedJob.getExternalJobTitle());
             response.setCompany(savedJob.getExternalCompany());
             response.setLocation(savedJob.getExternalLocation());

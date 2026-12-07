@@ -9,6 +9,7 @@ import ResumeUpload from './pages/ResumeUpload';
 import ResumeAnalysis from './pages/ResumeAnalysis';
 import JobRecommendations from './pages/JobRecommendations';
 import MyApplications from './pages/MyApplications';
+import SavedJobs from './pages/SavedJobs';
 import AiChat from './pages/AiChat';
 import Header from './components/Header';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -78,6 +79,14 @@ const App = () => {
             element={
               <ProtectedRoute>
                 <MyApplications />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/saved-jobs"
+            element={
+              <ProtectedRoute>
+                <SavedJobs />
               </ProtectedRoute>
             }
           />

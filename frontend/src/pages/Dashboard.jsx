@@ -13,11 +13,15 @@ const Dashboard = () => {
     // Simple endpoint could be /api/jobs/count etc.; using placeholder data for now
     const fetchStats = async () => {
       try {
-        const jobsRes = await api.get('/jobs');
-        const appsRes = await api.get('/applications/my');
+        const [jobsRes, appsRes, savedRes] = await Promise.all([
+          api.get('/jobs'),
+          api.get('/applications/my'),
+          api.get('/saved-jobs'),
+        ]);
         setStats({
           totalJobs: jobsRes.data.totalElements ?? jobsRes.data.content?.length ?? jobsRes.data.length ?? 0,
           myApplications: appsRes.data.length,
+          savedJobs: Array.isArray(savedRes.data) ? savedRes.data.length : 0,
         });
       } catch (err) {
         setError('Failed to load dashboard data');
@@ -37,11 +41,16 @@ const Dashboard = () => {
         <div><p className="mb-2 text-sm font-semibold uppercase tracking-widest text-emerald-400">Career workspace</p><h1 className="text-3xl font-bold">Build your next opportunity</h1><p className="mt-3 max-w-xl text-slate-400">Search relevant roles, understand your skill fit and keep every application organised in one place.</p><Link to="/jobs" className="mt-5 inline-block rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-500">Explore jobs</Link></div>
         <img src="/career-hero.svg" alt="Career dashboard overview" className="hidden w-full md:block" />
       </section>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-slate-800 p-4 rounded">
           <h2 className="text-xl font-semibold mb-2">Total Jobs</h2>
           <p className="text-2xl">{stats.totalJobs}</p>
           <Link to="/jobs" className="text-emerald-400 hover:underline mt-2 block">View Jobs</Link>
+        </div>
+        <div className="bg-slate-800 p-4 rounded">
+          <h2 className="text-xl font-semibold mb-2">Saved Jobs</h2>
+          <p className="text-2xl">{stats.savedJobs}</p>
+          <Link to="/saved-jobs" className="text-emerald-400 hover:underline mt-2 block">View Saved Jobs</Link>
         </div>
         <div className="bg-slate-800 p-4 rounded">
           <h2 className="text-xl font-semibold mb-2">My Applications</h2>

@@ -22,6 +22,7 @@ const Header = () => {
           <>
             <Link to="/dashboard" className="transition-colors hover:text-white">Dashboard</Link>
             <Link to="/jobs" className="transition-colors hover:text-white">Jobs</Link>
+            <Link to="/saved-jobs" className="transition-colors hover:text-white">Saved</Link>
             <Link to="/resume/upload" className="transition-colors hover:text-white">Resume</Link>
             <Link to="/recommendations" className="transition-colors hover:text-white">Recommendations</Link>
             <Link to="/applications" className="transition-colors hover:text-white">Applications</Link>

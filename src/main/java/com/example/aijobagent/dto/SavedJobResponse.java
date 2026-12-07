@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 public class SavedJobResponse {
     private Long id;
     private Long jobId; // Internal job ID if applicable
+    private String externalJobId; // External job ID if applicable
     private String title;
     private String company;
     private String location;
@@ -25,6 +26,14 @@ public class SavedJobResponse {
 
     public void setJobId(Long jobId) {
         this.jobId = jobId;
+    }
+
+    public String getExternalJobId() {
+        return externalJobId;
+    }
+
+    public void setExternalJobId(String externalJobId) {
+        this.externalJobId = externalJobId;
     }
 
     public String getTitle() {

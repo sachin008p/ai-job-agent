@@ -39,4 +39,11 @@ public class SavedJobController {
         savedJobService.unsaveJob(userDetails.getUsername(), id);
         return ResponseEntity.noContent().build();
     }
+
+    @DeleteMapping("/job/{jobId}")
+    public ResponseEntity<Void> unsaveByJobId(@PathVariable Long jobId,
+                                              @AuthenticationPrincipal UserDetails userDetails) {
+        savedJobService.unsaveByJobId(userDetails.getUsername(), jobId);
+        return ResponseEntity.noContent().build();
+    }
 }

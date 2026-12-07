@@ -5,7 +5,8 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "saved_jobs", uniqueConstraints = {
-    @UniqueConstraint(columnNames = {"user_id", "job_id"})
+    @UniqueConstraint(columnNames = {"user_id", "job_id"}),
+    @UniqueConstraint(columnNames = {"user_id", "external_job_id"})
 })
 public class SavedJob {
 
@@ -36,7 +37,7 @@ public class SavedJob {
     @Column(name = "external_location")
     private String externalLocation;
 
-    @Column(name = "external_url")
+    @Column(name = "external_url", length = 2000)
     private String externalUrl;
 
     @Column(nullable = false, updatable = false)
