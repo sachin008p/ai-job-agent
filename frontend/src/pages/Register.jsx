@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, LockKeyhole, Mail, Sparkles, UserRound } from "lucide-react";
 import api from "../api";
 
 const Register = () => {
@@ -9,6 +9,7 @@ const Register = () => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -36,64 +37,49 @@ const Register = () => {
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center bg-[#0b1220] p-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-[#111a2b] p-8 shadow-2xl shadow-slate-950/30">
-        <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-6 text-center">
-          Create your account
-        </h2>
-        {error && (
-          <div className="rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-2 text-red-300 mb-4">
-            {error}
+    <div className="auth-page">
+      <div className="auth-visual">
+        <Link to="/" className="auth-back"><ArrowLeft size={16} /> Back to home</Link>
+        <div className="auth-visual-content">
+          <span className="auth-spark"><Sparkles size={17} /> Your next chapter starts here</span>
+          <h1>Make your next move<br /><i>your best one.</i></h1>
+          <p>Create a free account to find roles that fit your skills, keep applications organized, and move forward with confidence.</p>
+          <div className="auth-points">
+            <span><Check /> Discover opportunities matched to you</span>
+            <span><Check /> Keep your job search in one place</span>
+            <span><Check /> Get started in just a few minutes</span>
           </div>
-        )}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="mb-1 block text-sm text-slate-300" htmlFor="name">Name</label>
-            <input
-              id="name"
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-2 border rounded bg-white text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
+        </div>
+        <div className="auth-visual-orb orb-one" />
+        <div className="auth-visual-orb orb-two" />
+      </div>
+      <div className="auth-form-side">
+        <div className="auth-form-wrap">
+          <div className="auth-mobile-brand"><span className="brand-symbol">✦</span> AI Job <em>Agent</em></div>
+          <div className="auth-form-heading">
+            <p className="kicker">Start for free</p>
+            <h2>Create your account</h2>
+            <p>Set up your workspace and take the next step in your career.</p>
           </div>
-          <div>
-            <label className="mb-1 block text-sm text-slate-300" htmlFor="email">Email</label>
-            <input
-              id="email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-2 border rounded bg-white text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm text-slate-300" htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-2 border rounded bg-white text-gray-900 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-          </div>
-          <button
-            type="submit"
-            className="w-full rounded-lg bg-emerald-600 px-4 py-3 font-semibold text-white transition-colors hover:bg-emerald-500 disabled:opacity-60"
-            disabled={isLoading}
-          >
-            {isLoading ? "Creating account..." : "Register"}
-          </button>
-        </form>
-        <p className="mt-4 text-center text-sm text-slate-400">
-          Already have an account?{' '}
-          <Link to="/login" className="text-emerald-400 hover:underline">
-            Sign In
-          </Link>
-        </p>
+          {error && <div className="auth-error" role="alert">{error}</div>}
+          <form onSubmit={handleSubmit} className="auth-form">
+            <div className="auth-input-group">
+              <label htmlFor="name">Full name</label>
+              <div className="auth-input"><UserRound size={18} /><input id="name" type="text" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" /></div>
+            </div>
+            <div className="auth-input-group">
+              <label htmlFor="email">Email address</label>
+              <div className="auth-input"><Mail size={18} /><input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></div>
+            </div>
+            <div className="auth-input-group">
+              <label htmlFor="password">Password</label>
+              <div className="auth-input"><LockKeyhole size={18} /><input id="password" type={showPassword ? "text" : "password"} autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Create a password" /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
+            </div>
+            <button type="submit" className="auth-submit" disabled={isLoading}>{isLoading ? "Creating account..." : <>Create free account <ArrowRight size={17} /></>}</button>
+          </form>
+          <p className="auth-switch">Already have an account? <Link to="/login">Log in</Link></p>
+          <p className="auth-legal">By creating an account, you agree to our Terms of Use and Privacy Policy.</p>
+        </div>
       </div>
     </div>
   );

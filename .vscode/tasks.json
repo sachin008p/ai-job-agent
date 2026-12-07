@@ -1,0 +1,57 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run Backend",
+			"type": "shell",
+			"command": "mvn",
+			"args": [
+				"spring-boot:run"
+			],
+			"isBackground": true
+		},
+		{
+			"label": "Run Frontend",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"dev",
+				"--",
+				"--host",
+				"127.0.0.1"
+			],
+			"isBackground": true
+		},
+		{
+			"label": "Start Frontend Server",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/c",
+				"cd frontend && npm run dev -- --host 127.0.0.1"
+			],
+			"isBackground": true
+		},
+		{
+			"label": "Build Frontend",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/c",
+				"cd frontend && npm run build"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "Review Git Changes",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/c",
+				"git status --short && git diff -- frontend/src/pages/Register.jsx && git diff --check"
+			],
+			"isBackground": false
+		}
+	]
+}
