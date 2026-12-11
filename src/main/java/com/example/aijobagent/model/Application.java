@@ -13,6 +13,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "applications", uniqueConstraints = {
@@ -34,6 +35,11 @@ public class Application {
 
     @Column(nullable = false)
     private String status = "APPLIED";
+
+    @Column(length = 2000)
+    private String notes;
+
+    private LocalDate followUpDate;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime appliedAt;
@@ -78,6 +84,22 @@ public class Application {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getNotes() {
+        return notes;
+    }
+
+    public void setNotes(String notes) {
+        this.notes = notes;
+    }
+
+    public LocalDate getFollowUpDate() {
+        return followUpDate;
+    }
+
+    public void setFollowUpDate(LocalDate followUpDate) {
+        this.followUpDate = followUpDate;
     }
 
     public LocalDateTime getAppliedAt() {

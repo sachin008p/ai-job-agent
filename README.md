@@ -104,3 +104,19 @@ mvn spring-boot:run
 ### Delete Job
 
 `DELETE http://localhost:8080/api/jobs/1`
+
+### Track an Application
+
+Update one of your applications with a status, notes, and an optional follow-up date:
+
+`PUT http://localhost:8080/api/applications/1/status`
+
+```json
+{
+  "status": "INTERVIEW",
+  "notes": "Recruiter call scheduled",
+  "followUpDate": "2026-12-15"
+}
+```
+
+Supported statuses are `APPLIED`, `INTERVIEW`, `OFFER`, `REJECTED`, and `WITHDRAWN`. Send `null` for `notes` or `followUpDate` to clear either field. The dashboard highlights overdue follow-ups and those due within the next seven days.

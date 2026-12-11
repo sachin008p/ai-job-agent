@@ -54,7 +54,9 @@ public class ApplicationController {
 
     @PutMapping("/{id}/status")
     public ResponseEntity<ApplicationResponse> updateApplicationStatus(@PathVariable Long id,
-                                                                       @Valid @RequestBody ApplicationStatusUpdateRequest request) {
-        return ResponseEntity.ok(applicationService.updateApplicationStatus(id, request.status()));
+                                                                       @Valid @RequestBody ApplicationStatusUpdateRequest request,
+                                                                       Authentication authentication) {
+        User user = authService.getCurrentUserByEmail(authentication.getName());
+        return ResponseEntity.ok(applicationService.updateApplicationStatus(id, request, user));
     }
 }

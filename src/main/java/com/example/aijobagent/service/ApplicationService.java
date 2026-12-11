@@ -2,6 +2,7 @@ package com.example.aijobagent.service;
 
 import com.example.aijobagent.dto.ApplicationRequest;
 import com.example.aijobagent.dto.ApplicationResponse;
+import com.example.aijobagent.dto.ApplicationStatusUpdateRequest;
 import com.example.aijobagent.exception.ResourceNotFoundException;
 import com.example.aijobagent.model.Application;
 import com.example.aijobagent.model.Job;
@@ -11,9 +12,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class ApplicationService {
+
+    private static final Set<String> APPLICATION_STATUSES =
+            Set.of("APPLIED", "INTERVIEW", "OFFER", "REJECTED", "WITHDRAWN");
 
     private final ApplicationRepository applicationRepository;
     private final JobService jobService;
@@ -63,14 +68,24 @@ public class ApplicationService {
     }
 
     @Transactional
-    public ApplicationResponse updateApplicationStatus(Long id, String status) {
+    public ApplicationResponse updateApplicationStatus(Long id, ApplicationStatusUpdateRequest request, User user) {
         if (id == null) {
             throw new IllegalArgumentException("Application ID must not be null.");
+        }
+        String status = request.status().trim().toUpperCase();
+        if (!APPLICATION_STATUSES.contains(status)) {
+            throw new IllegalArgumentException("Unsupported application status: " + request.status());
         }
         Application application = applicationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Application not found with id: " + id));
 
-        application.setStatus(status.toUpperCase());
+        if (!application.getUser().getId().equals(user.getId()) && !"ROLE_ADMIN".equals(user.getRole())) {
+            throw new IllegalArgumentException("Access denied to application details.");
+        }
+
+        application.setStatus(status);
+        application.setNotes(request.notes());
+        application.setFollowUpDate(request.followUpDate());
         Application saved = applicationRepository.save(application);
         return toResponse(saved);
     }
@@ -86,7 +101,9 @@ public class ApplicationService {
                 application.getUser().getName(),
                 application.getUser().getEmail(),
                 application.getStatus(),
-                application.getAppliedAt()
+                application.getAppliedAt(),
+                application.getNotes(),
+                application.getFollowUpDate()
         );
     }
 }

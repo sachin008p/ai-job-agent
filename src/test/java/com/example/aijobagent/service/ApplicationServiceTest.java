@@ -2,6 +2,7 @@ package com.example.aijobagent.service;
 
 import com.example.aijobagent.dto.ApplicationRequest;
 import com.example.aijobagent.dto.ApplicationResponse;
+import com.example.aijobagent.dto.ApplicationStatusUpdateRequest;
 import com.example.aijobagent.model.Application;
 import com.example.aijobagent.model.Job;
 import com.example.aijobagent.model.User;
@@ -12,6 +13,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -76,5 +79,47 @@ class ApplicationServiceTest {
         when(applicationRepository.existsByUserIdAndJobId(1L, 10L)).thenReturn(true);
 
         assertThrows(IllegalArgumentException.class, () -> applicationService.applyForJob(request, testUser));
+    }
+
+    @Test
+    void updateApplicationStatus_SavesStatusNotesAndFollowUpDateForOwner() {
+        Application application = new Application();
+        application.setId(100L);
+        application.setUser(testUser);
+        application.setJob(testJob);
+        application.setStatus("APPLIED");
+        LocalDate followUpDate = LocalDate.of(2026, 12, 15);
+
+        when(applicationRepository.findById(100L)).thenReturn(java.util.Optional.of(application));
+        when(applicationRepository.save(application)).thenReturn(application);
+
+        ApplicationResponse response = applicationService.updateApplicationStatus(
+                100L,
+                new ApplicationStatusUpdateRequest("interview", "Recruiter call", followUpDate),
+                testUser
+        );
+
+        assertEquals("INTERVIEW", response.status());
+        assertEquals("Recruiter call", response.notes());
+        assertEquals(followUpDate, response.followUpDate());
+    }
+
+    @Test
+    void updateApplicationStatus_RejectsOtherUsersApplication() {
+        Application application = new Application();
+        application.setId(100L);
+        application.setUser(testUser);
+        application.setJob(testJob);
+
+        User otherUser = new User();
+        otherUser.setId(2L);
+        when(applicationRepository.findById(100L)).thenReturn(java.util.Optional.of(application));
+
+        assertThrows(IllegalArgumentException.class, () -> applicationService.updateApplicationStatus(
+                100L,
+                new ApplicationStatusUpdateRequest("APPLIED", null, null),
+                otherUser
+        ));
+        verify(applicationRepository, never()).save(any(Application.class));
     }
 }
